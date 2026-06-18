@@ -1,0 +1,9 @@
+[submodule "crm-backend"]
+	path = crm-backend
+	url = https://github.com/KHU-Centeral-Lab-Cloud-Services/crm-backend.git
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/KHU-Centeral-Lab-Cloud-Services/frontend.git
+[submodule "backend"]
+	path = backend
+	url = https://github.com/KHU-Centeral-Lab-Cloud-Services/backend.git

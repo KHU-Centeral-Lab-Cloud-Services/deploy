@@ -1,0 +1,84 @@
+services:
+  # --- Accounting API (NestJS) ---
+  accounting-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nest_accounting_api
+    restart: always
+    networks:
+      - app-network
+    ports:
+      - "3002:3002" # Exposed to host
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: shared_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # --- CRM API (Django) ---
+  crm-api:
+    build:
+      context: ./crm-backend
+      dockerfile: Dockerfile
+    container_name: django_crm_api
+    restart: always
+    networks:
+      - app-network
+    ports:
+      - "8000:8000" # Exposed to host
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: shared_db
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # --- Shared Database ---
+  mysql:
+    image: mysql:8.0
+    container_name: shared_mysql
+    restart: always
+    networks:
+      - app-network
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: shared_db
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # --- Redis (Only for Accounting API) ---
+  redis:
+    image: redis:7
+    container_name: shared_redis
+    restart: always
+    networks:
+      - app-network
+    volumes:
+      - redis_data:/data
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:

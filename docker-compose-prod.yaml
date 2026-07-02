@@ -31,6 +31,9 @@ services:
       dockerfile: Dockerfile
     container_name: django_crm_api
     restart: always
+    volumes:
+      - static_volume:/static
+      - /var/lab-khu-crm-prod/media:/media
     networks:
       - app-network
     ports:
@@ -44,6 +47,20 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+
+  nginx:
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    container_name: nginx
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - static_volume:/static
+      - /var/lab-khu-crm-prod/media:/media
+    networks:
+      - app-network
 
   # --- Shared Database ---
   mysql:
@@ -82,3 +99,4 @@ networks:
 volumes:
   mysql_data:
   redis_data:
+  static_volume:
